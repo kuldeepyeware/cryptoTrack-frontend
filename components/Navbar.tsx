@@ -9,7 +9,7 @@ export default function Navbar() {
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-[#0b0f1a]/80 backdrop-blur-md border-b border-[#1e293b]">
-      <div className="max-w-7xl mx-auto ">
+      <div className="max-w-7xl mx-auto px-4 lg:px-0 ">
         <div className="flex justify-between items-center h-14">
           <Link href="/" className="flex items-center gap-2.5">
             <div className="w-8 h-8 bg-indigo-500 rounded-lg flex items-center justify-center">
