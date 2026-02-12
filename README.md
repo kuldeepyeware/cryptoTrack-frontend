@@ -1,36 +1,133 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CryptoTrack Frontend
 
-## Getting Started
+Modern cryptocurrency portfolio tracker built with Next.js 14, Tailwind CSS, and Clerk authentication.
 
-First, run the development server:
+## Tech Stack
+
+- **Framework:** Next.js 14 (App Router)
+- **Styling:** Tailwind CSS + Lucide Icons
+- **Auth:** Clerk (Session management + JWT)
+- **State/Fetching:** React Query (TanStack Query) + Axios
+- **Charts:** Recharts
+- **Font:** Inter (via `next/font`)
+
+---
+
+## Project Structure
+
+```
+crypto-track-frontend/
+│
+├── app/                  # Next.js App Router
+│   ├── layout.tsx        # Root layout (ClerkProvider + QueryProvider)
+│   ├── page.tsx          # Landing page
+│   ├── dashboard/        # Protected dashboard route
+│   │   ├── layout.tsx    # Dashboard shell
+│   │   └── page.tsx      # Main dashboard view
+│   └── globals.css       # Tailwind directives + custom styles
+│
+├── components/           # React components
+│   ├── Navbar.tsx        # Top navigation
+│   └── dashboard/        # Dashboard-specific components
+│       ├── StatsCard.tsx
+│       ├── AssetTable.tsx
+│       ├── AddAssetDialog.tsx
+│       ├── EditAssetDialog.tsx
+│       ├── PortfolioChart.tsx
+│       └── DashboardSkeleton.tsx
+│
+├── lib/                  # Utilities
+│   ├── api-client.ts     # Axios client with Clerk auth interceptor
+│   └── utils.ts          # Formatting helpers (currency, percent)
+│
+├── public/               # Static assets
+│   └── favicon.svg       # Custom logo
+│
+└── .env                  # Environment variables
+```
+
+---
+
+## Setup
+
+### 1. Install dependencies
+
+```bash
+npm install
+```
+
+### 2. Configure environment
+
+Create a `.env` file in the root:
+
+```env
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
+CLERK_SECRET_KEY=sk_test_...
+
+NEXT_PUBLIC_API_URL=http://localhost:8000
+```
+
+### 3. Run development server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## How to Test
 
-To learn more about Next.js, take a look at the following resources:
+### UI Flow (CRUD Testing)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Follow these steps to verify the application:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1.  **Login**: Access `/` and click "Sign In". Use your Clerk credentials.
+2.  **View Dashboard**: You should be redirected to `/dashboard`.
+    -   *Check*: "Portfolio Value" and "Total Invested" cards should show data (or 0 if empty).
+    -   *Check*: "Allocations" chart (pie chart) should be visible.
 
-## Deploy on Vercel
+3.  **Add Asset**:
+    -   Click the **"Add Asset"** button.
+    -   Select "Bitcoin" from quick select or type "bitcoin" manually.
+    -   Enter Quantity: `1`, Buy Price: `50000`.
+    -   Click "Add Asset".
+    -   *Verify*: The new asset appears in the table. Portfolio Value updates immediately.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+4.  **Edit Asset**:
+    -   Click the **Pencil icon** on the Bitcoin row.
+    -   Change Quantity to `2`.
+    -   Click "Save Changes".
+    -   *Verify*: Quantity updates to `2.000` and Total Value doubles.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+5.  **Delete Asset**:
+    -   Click the **Trash icon** on the row.
+    -   Confirm the prompt.
+    -   *Verify*: Asset is removed from the table.
+
+### Visualization Page
+-   **Path**: `/dashboard`
+-   **Chart**: The "Portfolio Allocation" chart updates in real-time as you add/remove assets. Hover over segments to see percentages.
+
+---
+
+## Features
+
+- **Authentication**: Secure sign-up/sign-in with Clerk.
+- **Dashboard**: Real-time overview of total portfolio value and profit/loss.
+- **Asset Management**: Add, edit, and delete crypto holdings.
+- **Live Prices**: Real-time price updates (via backend -> CoinGecko).
+- **Visualization**: Interactive portfolio allocation chart.
+- **Responsive Design**: Fully responsive UI with a clean dark theme.
+
+---
+
+## Key Files
+
+- **`lib/api-client.ts`**: Handles all backend communication. Automatically attaches the Clerk session token as a `Bearer` token to every request.
+- **`app/layout.tsx`**: Wraps the app in `ClerkProvider` and `QueryClientProvider`.
+- **`components/dashboard/AssetTable.tsx`**: Main component for listing assets with edit/delete actions.
+
+---
